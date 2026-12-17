@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#142b36">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MTG Collection">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>MTG Collection Manager</title>
+  <style>
+    :root{--ink:#172d38;--ink2:#244653;--gold:#d6b66d;--bg:#f3f5f4;--card:#fff;--muted:#68777d;--line:#e2e8e7;--red:#b53b3b;--green:#217451}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:#18282e;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+    header{background:linear-gradient(140deg,#142b36,#285363);color:white;padding:calc(18px + env(safe-area-inset-top)) 18px 22px;border-radius:0 0 24px 24px}
+    .top{display:flex;align-items:center;justify-content:space-between}.brand{font-weight:800;font-size:20px;letter-spacing:.2px}.pill{border:1px solid #ffffff55;border-radius:20px;padding:6px 10px;font-size:12px}
+    .eyebrow{font-size:11px;letter-spacing:1.3px;color:#c6d7db;margin-top:24px}.total{font-size:34px;font-weight:800;margin:3px 0}.sub{font-size:12px;color:#c6d7db}
+    .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 16px}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.stat strong{display:block;font-size:22px}.stat span{font-size:12px;color:var(--muted)}
+    main{padding:0 16px}.section-head{display:flex;align-items:center;justify-content:space-between;margin:22px 0 12px}.section-head h2{font-size:18px;margin:0}.muted{color:var(--muted);font-size:13px}
+    button,input,select{font:inherit}button{border:0;border-radius:12px;padding:11px 14px;background:var(--ink);color:white;font-weight:650;cursor:pointer}button.secondary{background:#e8eeee;color:var(--ink)}button.danger{background:#fff0f0;color:var(--red)}button.small{padding:7px 10px;font-size:13px}button:disabled{opacity:.45}
+    .searchrow{display:flex;gap:8px}.searchrow input{min-width:0;flex:1}
+    input,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:white;color:#17282e;outline:none}
+    .tabs{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+    .tab{background:transparent;color:var(--muted);padding:7px 2px;font-size:11px}.tab b{display:block;font-size:19px;margin-bottom:2px}.tab.active{color:var(--ink)}
+    .cardlist{display:grid;gap:10px}.item{display:grid;grid-template-columns:62px 1fr auto;gap:12px;align-items:center;background:white;border:1px solid var(--line);border-radius:15px;padding:10px}
+    .item img{width:62px;height:87px;object-fit:cover;border-radius:6px;background:#e7eceb}.item h3{font-size:14px;margin:0 0 4px}.item .meta{font-size:11px;color:var(--muted);line-height:1.4}.price{font-weight:750;font-size:14px;text-align:right;white-space:nowrap}.qty{font-size:11px;color:var(--muted);margin-top:4px}
+    .actions{display:flex;gap:5px;justify-content:flex-end;margin-top:8px}.empty{text-align:center;padding:32px 15px;color:var(--muted);background:white;border:1px dashed #cbd5d4;border-radius:16px}
+    .hidden{display:none!important}.notice{padding:11px 13px;border-radius:12px;background:#edf5f1;color:#235c43;font-size:13px;margin:12px 0}.warning{background:#fff5e8;color:#865514}
+    .camera-box{background:#101b20;border-radius:16px;overflow:hidden;min-height:180px;display:grid;place-items:center;color:white;margin:12px 0}.camera-box video{width:100%;max-height:340px;object-fit:cover}.result{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;margin-top:8px;background:white}.result img{width:52px;height:73px;object-fit:cover;border-radius:5px}.result div{flex:1;min-width:0}.result strong{font-size:13px;display:block}.result small{color:var(--muted)}
+    .modal{position:fixed;inset:0;background:#0008;z-index:10;display:flex;align-items:flex-end}.sheet{background:var(--bg);border-radius:22px 22px 0 0;padding:20px 16px calc(22px + env(safe-area-inset-bottom));width:100%;max-height:88vh;overflow:auto}.sheet h2{margin:0 0 12px}.formrow{display:flex;gap:8px;margin:10px 0}.formrow>*{flex:1}.close{float:right;background:#e6eceb;color:var(--ink)}
+    .footer-note{font-size:11px;color:var(--muted);line-height:1.5;margin:18px 2px}.badge{display:inline-block;background:#edf1f0;border-radius:7px;padding:3px 6px;font-size:10px;color:#526268}
+    @media(min-width:700px){body{max-width:760px;margin:auto}.tabs{max-width:760px;left:50%;transform:translateX(-50%);border-radius:18px 18px 0 0}.cardlist{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="top"><div class="brand">✦ MTG Collection Manager</div><span class="pill">Prix en CAD</span></div>
+  <div class="eyebrow">VALEUR ESTIMÉE DE TA COLLECTION</div>
+  <div class="total" id="total">$0,00</div>
+  <div class="sub" id="totalNote">0 carte au total · 0 carte différente</div>
+</header>
+<div class="stats">
+  <div class="stat"><strong id="uniqueCount">0</strong><span>Cartes différentes</span></div>
+  <div class="stat"><strong id="ownedCount">0</strong><span>Exemplaires possédés</span></div>
+</div>
+<main>
+  <section id="homeView">
+    <div class="section-head"><h2>Ma collection</h2><button class="small" id="goScan">＋ Scanner</button></div>
+    <div class="searchrow"><input id="homeSearch" placeholder="Rechercher une carte…"><button class="secondary" id="clearSearch">Effacer</button></div>
+    <div class="section-head"><span class="muted" id="listCount">Aucune carte</span><select id="sort" style="width:auto;padding:8px;font-size:12px"><option value="name">Nom A–Z</option><option value="value">Valeur ↓</option><option value="qty">Quantité ↓</option></select></div>
+    <div class="cardlist" id="collectionList"></div>
+    <div class="footer-note">Les prix sont des estimations converties en dollars canadiens à partir des prix Scryfall. Les prix réels peuvent varier selon l'état, la version et la boutique.</div>
+  </section>
+
+  <section id="scanView" class="hidden">
+    <div class="section-head"><h2>Scanner une carte</h2><span class="badge">Caméra</span></div>
+    <p class="muted">Place une carte bien éclairée devant la caméra. Le scan aide à lire le nom; tu peux aussi le saisir manuellement.</p>
+    <div class="camera-box" id="cameraBox"><span id="cameraHint">La caméra n'est pas démarrée</span><video id="video" autoplay playsinline class="hidden"></video></div>
+    <div class="formrow"><button id="startCamera">Ouvrir la caméra</button><button class="secondary" id="capture" disabled>Capturer</button></div>
+    <canvas id="canvas" class="hidden"></canvas>
+    <div id="scanStatus" class="muted" aria-live="polite"></div>
+    <div class="panel" style="margin-top:14px">
+      <strong>Ajouter par recherche</strong>
+      <div class="searchrow" style="margin-top:10px"><input id="cardSearch" placeholder="Nom de la carte (ex. Sol Ring)"><button id="searchCard">Chercher</button></div>
+      <div id="searchResults"></div>
+    </div>
+    <div class="notice warning">La reconnaissance automatique du texte peut se tromper. Vérifie toujours le nom et l'illustration avant d'ajouter la carte.</div>
+  </section>
+
+  <section id="statsView" class="hidden">
+    <div class="section-head"><h2>Statistiques</h2></div>
+    <div class="panel"><div class="muted">Valeur totale estimée</div><div class="total" style="color:var(--ink)" id="statsTotal">$0,00</div><div class="muted" id="statsSummary">Ajoute des cartes pour commencer.</div></div>
+    <div class="section-head"><h2>Répartition par couleur</h2></div><div class="panel" id="colorStats" class="muted">Aucune donnée pour le moment.</div>
+    <div class="section-head"><h2>À savoir</h2></div><div class="panel muted">La valeur utilise le prix USD disponible sur Scryfall, converti en CAD avec le taux de change récupéré. Si le service de taux est indisponible, le dernier taux enregistré est utilisé (ou 1,37 par défaut).</div>
+  </section>
+
+  <section id="settingsView" class="hidden">
+    <div class="section-head"><h2>Réglages</h2></div>
+    <div class="panel">
+      <strong>Gestion des données</strong>
+      <p class="muted">Ta collection est sauvegardée sur cet iPhone dans le navigateur. Exporte régulièrement une copie de sauvegarde.</p>
+      <div class="formrow"><button id="exportBtn">Exporter ma collection</button><button class="secondary" id="importBtn">Importer</button></div>
+      <input type="file" id="importFile" accept="application/json" class="hidden">
+    </div>
+    <div class="panel" style="margin-top:12px">
+      <strong>Prix et confidentialité</strong>
+      <p class="muted">Les recherches de cartes et de prix consultent l'API publique Scryfall. La caméra fonctionne dans Safari après autorisation et les images ne sont pas envoyées à un service de reconnaissance.</p>
+      <button class="secondary" id="refreshPrices">Actualiser les prix</button>
+      <div id="priceStatus" class="muted" style="margin-top:8px"></div>
+    </div>
+    <div class="footer-note">Version initiale · MTG Collection Manager</div>
+  </section>
+</main>
+<nav class="tabs">
+  <button class="tab active" data-tab="home"><b>⌂</b>Accueil</button>
+  <button class="tab" data-tab="scan"><b>▣</b>Scanner</button>
+  <button class="tab" data-tab="stats"><b>◔</b>Stats</button>
+  <button class="tab" data-tab="settings"><b>⚙</b>Réglages</button>
+</nav>
+
+<div class="modal hidden" id="editModal"><div class="sheet">
+  <button class="close" id="closeModal">Fermer</button><h2 id="modalTitle">Modifier la carte</h2>
+  <div id="modalCard"></div>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const STORAGE='mtg_collection_manager_v1';
+let collection=JSON.parse(localStorage.getItem(STORAGE)||'[]');
+let usdCad=Number(localStorage.getItem('mtg_usd_cad')||1.37);
+let stream=null, worker=null;
+const money=n=>new Intl.NumberFormat('fr-CA',{style:'currency',currency:'CAD'}).format(n||0);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){localStorage.setItem(STORAGE,JSON.stringify(collection));render()}
+function price(card){let p=card.prices?.usd??card.prices?.usd_foil??null;return p?Number(p)*usdCad:0}
+function total(){return collection.reduce((s,c)=>s+c.qty*price(c),0)}
+function render(){
+ $('total').textContent=money(total());$('statsTotal').textContent=money(total());
+ let qty=collection.reduce((s,c)=>s+c.qty,0);
+ $('ownedCount').textContent=qty;$('uniqueCount').textContent=collection.length;
+ $('totalNote').textContent=`${qty} exemplaire${qty===1?'':'s'} · ${collection.length} carte${collection.length===1?'':'s'} différente${collection.length===1?'':'s'}`;
+ $('statsSummary').textContent=`${qty} exemplaires dans ${collection.length} cartes différentes.`;
+ const q=$('homeSearch').value.trim().toLowerCase();
+ let list=collection.filter(c=>c.name.toLowerCase().includes(q));
+ const sort=$('sort').value;
+ list.sort((a,b)=>sort==='value'?price(b)*b.qty-price(a)*a.qty:sort==='qty'?b.qty-a.qty:a.name.localeCompare(b.name));
+ $('listCount').textContent=`${list.length} résultat${list.length===1?'':'s'}`;
+ $('collectionList').innerHTML=list.length?list.map(c=>`<article class="item">
+ <img src="${esc(c.image||'')}" alt="" onerror="this.style.visibility='hidden'">
+ <div><h3>${esc(c.name)}</h3><div class="meta">${esc(c.set_name||c.set||'Édition inconnue')} · ${esc(c.rarity||'')}</div><div class="qty">Quantité : ${c.qty} · ${money(price(c))} / carte</div>
+ <div class="actions"><button class="secondary small" onclick="changeQty('${c.id}',-1)">−1</button><button class="secondary small" onclick="changeQty('${c.id}',1)">＋1</button><button class="secondary small" onclick="editCard('${c.id}')">Modifier</button></div></div>
+ <div class="price">${money(price(c)*c.qty)}<div class="qty">Total</div></div></article>`).join(''):'<div class="empty">Ta collection est vide.<br>Utilise Scanner pour ajouter ta première carte !</div>';
+ const colors={W:'Blanc',U:'Bleu',B:'Noir',R:'Rouge',G:'Vert',C:'Incolore',M:'Multicolore'};
+ const counts={};collection.forEach(c=>{let id=(c.colors||[]).join('')||'C';counts[id]=(counts[id]||0)+c.qty});
+ $('colorStats').innerHTML=Object.keys(counts).length?Object.entries(counts).map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)"><span>${colors[k]||'Multicolore'}</span><strong>${v}</strong></div>`).join(''):'Aucune donnée pour le moment.';
+}
+function switchTab(tab){
+ ['home','scan','stats','settings'].forEach(t=>$(t+'View').classList.toggle('hidden',t!==tab));
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ if(tab!=='scan')stopCamera();
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+$('goScan').onclick=()=>switchTab('scan');$('clearSearch').onclick=()=>{$('homeSearch').value='';render()};
+$('homeSearch').oninput=render;$('sort').onchange=render;
+function changeQty(id,delta){let c=collection.find(x=>x.id===id);if(!c)return;c.qty=Math.max(0,c.qty+delta);if(c.qty===0)collection=collection.filter(x=>x.id!==id);save()}
+function editCard(id){
+ let c=collection.find(x=>x.id===id);if(!c)return;
+ $('modalTitle').textContent=c.name;
+ $('modalCard').innerHTML=`<label class="muted">Quantité possédée</label><input id="editQty" type="number" min="0" step="1" value="${c.qty}"><div class="formrow"><button id="saveQty">Enregistrer</button><button class="danger" id="removeCard">Supprimer de la collection</button></div><p class="muted">Mettre la quantité à 0 retire cette carte de ta collection.</p>`;
+ $('editModal').classList.remove('hidden');
+ $('saveQty').onclick=()=>{let n=Math.max(0,Math.floor(Number($('editQty').value)||0));if(n===0)collection=collection.filter(x=>x.id!==id);else c.qty=n;save();$('editModal').classList.add('hidden')};
+ $('removeCard').onclick=()=>{if(confirm('Retirer complètement cette carte de ta collection ?')){collection=collection.filter(x=>x.id!==id);save();$('editModal').classList.add('hidden')}};
+}
+$('closeModal').onclick=()=>$('editModal').classList.add('hidden');
+$('editModal').onclick=e=>{if(e.target===$('editModal'))$('editModal').classList.add('hidden')};
+async function getRate(){
+ try{let r=await fetch('https://api.frankfurter.app/latest?from=USD&to=CAD');if(!r.ok)throw 0;let d=await r.json();usdCad=d.rates.CAD;localStorage.setItem('mtg_usd_cad',usdCad)}
+ catch(e){console.info('Taux de change indisponible; taux enregistré utilisé.')}
+}
+async function searchScryfall(q){
+ let url='https://api.scryfall.com/cards/search?q='+encodeURIComponent(q)+'&unique=prints&order=name';
+ let r=await fetch(url);if(!r.ok){let fuzzy=await fetch('https://api.scryfall.com/cards/named?fuzzy='+encodeURIComponent(q));if(!fuzzy.ok)throw Error('Aucune carte trouvée. Essaie un autre nom.');return [await fuzzy.json()]}
+ let d=await r.json();return d.data.slice(0,12);
+}
+function cardImage(c){return c.image_uris?.normal||c.card_faces?.[0]?.image_uris?.normal||''}
+function addCard(c){
+ let id=c.id;let old=collection.find(x=>x.id===id);
+ if(old)old.qty++;else collection.push({id,name:c.name,set:c.set,set_name:c.set_name,rarity:c.rarity,colors:c.colors||[],prices:c.prices||{},image:cardImage(c),qty:1});
+ save();$('searchResults').innerHTML=`<div class="notice">✓ ${esc(c.name)} ajoutée à ta collection. Quantité : ${collection.find(x=>x.id===id).qty}.</div>`;
+}
+function resultCard(c){return `<div class="result"><img src="${esc(cardImage(c))}" alt=""><div><strong>${esc(c.name)}</strong><small>${esc(c.set_name)} · ${esc(c.collector_number||'')}</small><br><small>${money((Number(c.prices?.usd||c.prices?.usd_foil||0))*usdCad)} / carte</small></div><button class="small" data-add="${c.id}">Ajouter</button></div>`}
+$('searchCard').onclick=async()=>{
+ const q=$('cardSearch').value.trim();if(!q)return;
+ $('searchResults').innerHTML='<p class="muted">Recherche en cours…</p>';
+ try{let cards=await searchScryfall(q);$('searchResults').innerHTML=cards.map(resultCard).join('');$('searchResults').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{let c=cards.find(x=>x.id===b.dataset.add);addCard(c)})}
+ catch(e){$('searchResults').innerHTML=`<p class="muted">${esc(e.message)}</p>`}
+};
+$('cardSearch').addEventListener('keydown',e=>{if(e.key==='Enter')$('searchCard').click()});
+async function startCamera(){
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('video').srcObject=stream;$('video').classList.remove('hidden');$('cameraHint').classList.add('hidden');$('capture').disabled=false;$('scanStatus').textContent='Caméra prête. Cadre le nom de la carte puis capture.'}
+ catch(e){$('scanStatus').textContent='Impossible d’ouvrir la caméra. Autorise l’accès dans Safari ou utilise la recherche par nom.'}
+}
+function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('video').classList.add('hidden');$('cameraHint').classList.remove('hidden');$('capture').disabled=true}
+$('startCamera').onclick=startCamera;
+$('capture').onclick=async()=>{
+ const v=$('video'),can=$('canvas');if(!v.videoWidth)return;
+ can.width=v.videoWidth;can.height=v.videoHeight;can.getContext('2d').drawImage(v,0,0);
+ $('scanStatus').textContent='Lecture du texte… garde la carte immobile.';
+ try{
+  if(!window.Tesseract)throw Error('Moteur OCR indisponible');
+  if(!worker)worker=await Tesseract.createWorker('eng');
+  const {data}=await worker.recognize(can);
+  let lines=data.text.split('\n').map(x=>x.trim()).filter(x=>x.length>2);
+  let guess=lines.sort((a,b)=>b.length-a.length)[0]||'';
+  guess=guess.replace(/[^a-zA-Z0-9,'’:\-\s]/g,'').trim();
+  $('cardSearch').value=guess;$('scanStatus').textContent=guess?`Texte détecté : « ${guess} ». Vérifie le nom puis appuie sur Chercher.`:'Aucun nom détecté. Essaie avec plus de lumière ou saisis le nom.';
+  if(guess)$('searchCard').click();
+ }catch(e){$('scanStatus').textContent='La lecture automatique n’a pas fonctionné. Saisis le nom dans le champ de recherche.'}
+};
+$('exportBtn').onclick=()=>{
+ const blob=new Blob([JSON.stringify({collection,usdCad,exported:new Date().toISOString()},null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ma-collection-mtg.json';a.click();URL.revokeObjectURL(a.href)
+};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{
+ try{let d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.collection))throw 0;
+ if(confirm('Remplacer ta collection actuelle par la sauvegarde importée ?')){collection=d.collection;save();if(d.usdCad){usdCad=d.usdCad;localStorage.setItem('mtg_usd_cad',usdCad)}}}
+ catch(err){alert('Fichier de sauvegarde invalide.')}
+ e.target.value='';
+};
+$('refreshPrices').onclick=async()=>{
+ $('priceStatus').textContent='Actualisation des prix…';await getRate();
+ let updated=0;
+ for(let i=0;i<collection.length;i+=1){
+  try{let r=await fetch('https://api.scryfall.com/cards/'+collection[i].id);if(r.ok){let c=await r.json();collection[i].prices=c.prices;updated++}}
+  catch(e){}
+ }
+ save();$('priceStatus').textContent=`${updated} carte(s) actualisée(s). Taux USD/CAD : ${usdCad.toFixed(4)}.`;
+};
+(async()=>{await getRate();render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});})();
+</script>
+</body></html>
